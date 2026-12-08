@@ -1,56 +1,57 @@
-## lightweight Web Server (lWS) for Android
+# lWS — Lightweight Web Server for Android
 
-<a href="https://play.google.com/store/apps/details?id=net.basov.lws.r"><img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" height="80" alt="Available on Google Play" /></a>
-<a href="https://travis-ci.org/mvbasov/lWS"><img src="https://travis-ci.org/mvbasov/lWS.svg?branch=master" alt="Tavis CI Build Status" /></a>
-<a href="https://f-droid.org/en/packages/net.basov.lws.fdroid/"><img src="https://f-droid.org/badge/get-it-on.png" height="80" alt="Available on F-Droid" /></a>
+[![Build & Release APK](https://github.com/Ibrahim404-cyber/lWS-web-server/actions/workflows/build-release.yml/badge.svg)](https://github.com/Ibrahim404-cyber/lWS-web-server/actions/workflows/build-release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/Ibrahim404-cyber/lWS-web-server?label=release)](https://github.com/Ibrahim404-cyber/lWS-web-server/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-<table>
-  <tr>
-    <td width="20%"><img style="max-width:25%;height:auto" src="ic_launcher-web.png" alt="lWS" /><h3 align="center">lWS</h3></td>
-    <td width="80%">
-      <h3>It is ...</h3>
-      <ul>
-  <li>... Web Server for static content.</li>
-  <li>... lightweight. APK size less then 100 Kb.</li>
-  <li>... as simple as possible. Only essential features implemented.</li>
-  <li>... open. <a href="https://github.com/mvbasov/lWS">Source code</a> released under GPL-3.0.</li>
-  <li>... personal solution. It is not optimized/tested for many parallel connections and large file transfer.</li>
-  <li>... network state responsive. Require WiFi connected or tethering enabled. Service stop automatically if network disconnected.</li>
-  <li>... connect to lopback interface if no other available.</li>
-  </ul>
-    </td>
-  </tr>
-</table>
+A minimal, zero-dependency static HTTP server for Android. Built for hosting local HTML/CSS/JS projects, testing static sites, and sharing files over LAN or Wi-Fi hotspot with an APK size under 70 KB.
 
-### Derivate from
-This project based on [another open source project](https://github.com/bodeme/androidwebserver)
-Unfortunately, original project didn't maintained for 3 years.
+<p align="left">
+  <img src="ic_launcher-web.png" width="72" alt="lWS icon" />
+</p>
 
-### What is configurable
-* Document root. Path may be entered as text or optional elected using OI File Manager.
-* Port. May be from 1024 to 65535. Default is 8080
-In attempt to set wrong value parameter automatically set to default.
+## Features
 
-### Document root
-Document root by default set to application private directory. Example index file automatically created. It is safe configuration. You can place your pages in this directory. But be carefully! If you use Android 5.0 or above and deinstall the application this directory and it's content will be removed.
+- **Tiny footprint** — Pure Android SDK implementation with no external libraries (~68 KB release APK).
+- **Ready-to-use document root** — Defaults to `/storage/emulated/0/web-server/` and generates a starter `index.html` on first run.
+- **Directory listing** — Built-in dark directory index with client-side sorting by name, date, and file size.
+- **HTTP Range & HEAD support** — Supports `206 Partial Content` (video/audio seeking) and `Last-Modified` headers for incremental downloads.
+- **Network-aware service** — Runs as a foreground service over Wi-Fi or Wi-Fi Hotspot (tethering), falls back to `127.0.0.1` when offline, and stops automatically if the network drops.
+- **Dark control panel** — One-tap server toggle, tappable port/root configuration, URL sharing, QR code intent support, and a live scrollable access log.
 
-### "Open in browser" and "Send URL"
-After server starts you can press "Open in browser" button for check.
-You can send working server URL to another device by Bluetooth, Android Beam, E-Mail and other way available on your device.
+## Default Configuration
 
-### On screen log
-The application has no permanent logging. I treat this as redundant functionality. I doing my best to make notification actual all time. On screen log actual only then application visible. Log screen may be cleared after returning from background.
+| Setting | Default Value | Notes |
+| :--- | :--- | :--- |
+| **Document Root** | `/storage/emulated/0/web-server/` | Tap the Document Root card in the app or open Settings to change. |
+| **Port** | `8080` | Configurable between `1024` and `65535`. |
+| **Bind Address** | LAN / Hotspot IP | Automatically falls back to `127.0.0.1` when Wi-Fi/Hotspot is off. |
 
-### Security warning
-You can change document root to any readable point of file system, but you need to understand what are you doing.
-<b>Be careful: you could (suddenly?) create the configuration so way, than anyone on the same WiFi network could access to the data on your device either you don't like it.</b>
-All files from document root and below available for reading without any restrictions to anyone who connected to network and known URL of the server.
+## Download
 
-### License
-lWS is licensed under the [GPLv3 License](LICENSE) because [original project](https://github.com/bodeme/androidwebserver)
-Directory listing sort based on [this project](https://github.com/wmentzel/table-sort) licensed under GPL-3.0
+Grab the latest signed APK from the [Releases](https://github.com/Ibrahim404-cyber/lWS-web-server/releases/latest) page:
 
-### Artwork
-* File listing icons from [Feather project](https://feathericons.com/) released under MIT license.
-* Application icon designed specially for this application.
+- [**lWS-v07.00.00-release.apk**](https://github.com/Ibrahim404-cyber/lWS-web-server/releases/download/v07.00.00/lWS-v07.00.00-release.apk) (Signed Release)
+- [**lWS-v07.00.00-debug.apk**](https://github.com/Ibrahim404-cyber/lWS-web-server/releases/download/v07.00.00/lWS-v07.00.00-debug.apk) (Debug)
 
+## Building from Source
+
+Requires JDK 11 and Android SDK Platform 28 (`build-tools;28.0.3`).
+
+```bash
+git clone https://github.com/Ibrahim404-cyber/lWS-web-server.git
+cd lWS-web-server
+gradle assembleRelease
+```
+
+The signed APK is output to `app/build/outputs/apk/release/lWS.07.00.00.apk`.
+
+## Security Note
+
+Any file inside the configured document root is readable over HTTP by devices on the same network. Keep the document root pointed to a dedicated folder such as `/storage/emulated/0/web-server/` rather than the root of your internal storage.
+
+## Credits & License
+
+- Forked and customized from [mvbasov/lWS](https://github.com/mvbasov/lWS), originally derived from [bodeme/androidwebserver](https://github.com/bodeme/androidwebserver).
+- Directory listing icons from [Feather Icons](https://feathericons.com/) (MIT).
+- Released under the [GNU General Public License v3.0](LICENSE).
