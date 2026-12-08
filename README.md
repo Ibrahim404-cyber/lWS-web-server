@@ -17,7 +17,8 @@ A minimal, zero-dependency static HTTP server for Android. Built for hosting loc
 - **Directory listing** — Built-in dark directory index with client-side sorting by name, date, and file size.
 - **HTTP Range & HEAD support** — Supports `206 Partial Content` (video/audio seeking) and `Last-Modified` headers for incremental downloads.
 - **Network-aware service** — Runs as a foreground service over Wi-Fi or Wi-Fi Hotspot (tethering), falls back to `127.0.0.1` when offline, and stops automatically if the network drops.
-- **Dark control panel** — One-tap server toggle, tappable port/root configuration, URL sharing, QR code intent support, and a live scrollable access log.
+- **Built-in file manager** — Lightweight in-app file manager with multi-select, copy, move, `.zip` extraction (unzip), delete, new folder creation, and one-tap folder root selection.
+- **Direct home screen controls** — Edit server port and document root path directly from the main screen without navigating through separate preference screens.
 
 ## Default Configuration
 

@@ -27,10 +27,12 @@ import java.io.FileWriter;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.NotificationChannel;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -43,10 +45,12 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Message;
 import android.preference.PreferenceManager;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -128,7 +132,6 @@ public class StartActivity extends Activity {
             }
         }
 
-        PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
         documentRoot = getDocumentRoot();
 
         if(null == documentRoot) {
@@ -551,12 +554,121 @@ public class StartActivity extends Activity {
         return new OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent i = new Intent(StartActivity.this, PreferencesActivity.class);
-                if (index != -1 )
-                    i.putExtra("item", index);
-                startActivity(i);
+                if (index == 2) {
+                    showPortDialog();
+                } else if (index == 1) {
+                    showDocumentRootDialog();
+                } else {
+                    openFileManager();
+                }
             }
         };
+    }
+
+    private void openFileManager() {
+        Intent i = new Intent(StartActivity.this, FileManagerActivity.class);
+        i.putExtra(FileManagerActivity.EXTRA_INITIAL_PATH, getDocumentRoot());
+        startActivity(i);
+    }
+
+    private void showPortDialog() {
+        final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        final String currentPort = sp.getString(getString(R.string.pk_port), "8080");
+
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setSingleLine(true);
+        input.setText(currentPort);
+        input.setSelection(currentPort.length());
+
+        new AlertDialog.Builder(this)
+                .setTitle("Server Port (1024 - 65535)")
+                .setView(input)
+                .setPositiveButton("Save Port", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String val = input.getText().toString().trim();
+                        int portNum = 8080;
+                        try {
+                            portNum = Integer.parseInt(val);
+                        } catch (NumberFormatException ignored) {
+                            portNum = 8080;
+                        }
+                        if (portNum < 1024 || portNum > 65535) {
+                            portNum = 8080;
+                            Toast.makeText(StartActivity.this, "Port must be 1024-65535. Reset to 8080.", Toast.LENGTH_LONG).show();
+                        }
+                        String finalPort = Integer.toString(portNum);
+                        sp.edit()
+                                .putString(getString(R.string.pk_port), finalPort)
+                                .putBoolean(getString(R.string.pk_pref_changed), true)
+                                .commit();
+                        log("I: Port updated to " + finalPort);
+                        refreshMainScreen();
+                    }
+                })
+                .setNeutralButton("Reset 8080", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        sp.edit()
+                                .putString(getString(R.string.pk_port), "8080")
+                                .putBoolean(getString(R.string.pk_pref_changed), true)
+                                .commit();
+                        log("I: Port reset to 8080");
+                        refreshMainScreen();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showDocumentRootDialog() {
+        final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        final String currentRoot = getDocumentRoot();
+
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setText(currentRoot);
+        input.setSelection(currentRoot.length());
+
+        new AlertDialog.Builder(this)
+                .setTitle("Document Root")
+                .setMessage("Enter folder path directly or browse with built-in File Manager:")
+                .setView(input)
+                .setPositiveButton("Save Path", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String newRoot = input.getText().toString().trim();
+                        if (newRoot.length() == 0) {
+                            newRoot = "/storage/emulated/0/web-server/";
+                        }
+                        if (!newRoot.endsWith("/")) {
+                            newRoot += "/";
+                        }
+                        File dir = new File(newRoot);
+                        if (!dir.exists()) {
+                            dir.mkdirs();
+                        }
+                        if (!dir.exists() || !dir.canRead()) {
+                            newRoot = "/storage/emulated/0/web-server/";
+                            Toast.makeText(StartActivity.this, "Folder not accessible. Reset to default.", Toast.LENGTH_LONG).show();
+                        }
+                        sp.edit()
+                                .putString(getString(R.string.pk_document_root), newRoot)
+                                .putBoolean(getString(R.string.pk_pref_changed), true)
+                                .commit();
+                        log("I: Document root set to " + newRoot);
+                        refreshMainScreen();
+                    }
+                })
+                .setNeutralButton("📁 Browse Folder", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        openFileManager();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
 }

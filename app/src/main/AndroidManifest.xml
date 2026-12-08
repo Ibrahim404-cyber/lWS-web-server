@@ -28,15 +28,10 @@
         </activity>
 
         <activity
-            android:name=".PreferencesActivity"
-            android:theme="@style/PrefTheme"
+            android:name=".FileManagerActivity"
+            android:theme="@style/AppTheme"
             android:exported="false"
-            android:label="Preferences">
-            <intent-filter>
-                <action android:name=".Preferences" />
-                <category android:name="android.intent.category.PREFERENCE" />
-            </intent-filter>
-        </activity>
+            android:label="File Manager" />
 
         <service android:name=".ServerService"
             android:exported="false"
