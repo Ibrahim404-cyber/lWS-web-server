@@ -1,0 +1,70 @@
+apply plugin: 'com.android.application'
+
+android {
+    def last_tag = getGitRevParseInfo("describe --tags --abbrev=0")
+    def commit_count = getGitRevParseInfo("rev-list --count ${last_tag}..")
+    def current_commit = getGitRevParseInfo("rev-parse --short")
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "lWS.${variant.versionName}.apk"
+        }
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileSdkVersion 28
+    buildToolsVersion '28.0.3'
+
+    defaultConfig {
+// Keep two lines arround applicationId unchanged to allow use patch for F-Droid build
+
+
+        applicationId "net.basov.lws.fdroid"
+
+
+// End of strings reserved for F-Droid patch
+        minSdkVersion 10
+        targetSdkVersion 28
+
+        versionCode 70000
+        versionName "07.00.00"
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true 
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            zipAlignEnabled true
+            resValue "string", "git_describe", getGitRevParseInfo("describe --tags --abbrev=1")
+        }
+        betta {
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true 
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+            debuggable false
+            resValue "string", "git_describe", getGitRevParseInfo("describe --tags --abbrev=1")
+        }
+        debug {
+            debuggable true
+            resValue "string", "git_describe", getGitRevParseInfo("describe --tags --abbrev=1")
+        }
+    }
+}
+
+static def getGitRevParseInfo (what) {
+    try {
+        def cmd = "git " + what + " HEAD"
+        def proc = cmd.execute ()
+        def out = proc.text.trim ()
+        return out ? out : "v07.00.00"
+    } catch (Exception ignored) {
+        return "v07.00.00"
+    }
+}

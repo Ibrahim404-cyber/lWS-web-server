@@ -1,0 +1,60 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+
+      - name: Setup Gradle 6.7.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '6.7.1'
+
+      - name: Clean stale local.properties
+        run: rm -f local.properties app/local.properties
+
+      - name: Build Release & Debug APKs
+        run: |
+          gradle assembleRelease assembleDebug --stacktrace
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk dist/lWS-v07.00.00-release.apk
+          cp app/build/outputs/apk/debug/*.apk dist/lWS-v07.00.00-debug.apk
+          ls -lh dist/
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lWS-apks
+          path: dist/*.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v07.00.00"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/lWS-v07.00.00-release.apk dist/lWS-v07.00.00-debug.apk --clobber
+          else
+            gh release create "$TAG" dist/lWS-v07.00.00-release.apk dist/lWS-v07.00.00-debug.apk \
+              --title "lWS v07.00.00 (Custom Web Server Root)" \
+              --notes "Lightweight Web Server (lWS) for Android with default document root set to \`/storage/emulated/0/web-server/\`."
+          fi
