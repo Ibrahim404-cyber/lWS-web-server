@@ -81,10 +81,27 @@ public class StartActivity extends Activity {
 
         findViewById(R.id.buttonSettings)
                 .setOnClickListener(makePrefListener(-1));
+
+        View btnClearLog = findViewById(R.id.buttonClearLog);
+        if (btnClearLog != null) {
+            btnClearLog.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    viewLog.setText("");
+                    StartActivity.prevMsg = "";
+                    StartActivity.prevMsgCount = 0;
+                    log("I: Log console cleared.");
+                }
+            });
+        }
         
         try {
             android.content.pm.PackageInfo pInfo =
                     this.getPackageManager().getPackageInfo(this.getPackageName(), 0);
+            TextView headerSub = (TextView) findViewById(R.id.headerSubtitle);
+            if (headerSub != null) {
+                headerSub.setText("Static HTTP Server · v" + pInfo.versionName);
+            }
             String appName =
                     this.getString(R.string.hello)
                     + " v"
@@ -92,7 +109,7 @@ public class StartActivity extends Activity {
             log(
                     appName
                     + "\n"
-                    + new String(new char[appName.length()]).replace('\0', '*')
+                    + new String(new char[appName.length()]).replace('\0', '─')
             );
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
@@ -268,6 +285,9 @@ public class StartActivity extends Activity {
         final TextView viewDirectoryRoot = (TextView) findViewById(R.id.document_root);
         final TextView viewAddress = (TextView) findViewById(R.id.address);
         final TextView viewPort = (TextView) findViewById(R.id.port);
+        final TextView viewStatusBadge = (TextView) findViewById(R.id.statusBadge);
+        final View cardDocRoot = findViewById(R.id.cardDocumentRoot);
+        final View boxPort = findViewById(R.id.boxPort);
         final Button btnBrowser = (Button) findViewById(R.id.buttonOpenBrowser);
         final Button btnSendURL = (Button) findViewById(R.id.buttonSendURL);
         final Button btnQRCodeURL = (Button) findViewById(R.id.buttonQRCodeURL);
@@ -278,6 +298,9 @@ public class StartActivity extends Activity {
         documentRoot = getDocumentRoot();
         viewDirectoryRoot.setText(documentRoot);
         viewDirectoryRoot.setOnClickListener(makePrefListener(1));
+        if (cardDocRoot != null) {
+            cardDocRoot.setOnClickListener(makePrefListener(1));
+        }
 
         final String port = sharedPreferences.getString(
                 getString(R.string.pk_port),
@@ -286,6 +309,9 @@ public class StartActivity extends Activity {
         viewPort.setText(port);
         
         viewPort.setOnClickListener(makePrefListener(2));
+        if (boxPort != null) {
+            boxPort.setOnClickListener(makePrefListener(2));
+        }
 
         if(mBoundService != null) {         
             btnStartStop.setChecked(mBoundService.isRunning());
@@ -299,8 +325,13 @@ public class StartActivity extends Activity {
                     editor.commit();
                 }
                 final String ipAddress = mBoundService.getIpAddress();
-                viewAddress.setText(ipAddress);
-                viewAddress.setTextColor(0xFFFFFF00);
+                viewAddress.setText("http://" + ipAddress + ":" + port);
+                viewAddress.setTextColor(0xFF4EDEA3);
+                if (viewStatusBadge != null) {
+                    viewStatusBadge.setText("● RUNNING");
+                    viewStatusBadge.setTextColor(0xFF4EDEA3);
+                    viewStatusBadge.setBackgroundResource(R.drawable.bg_status_running);
+                }
 
                 final String url =
                         "http://"
@@ -332,12 +363,6 @@ public class StartActivity extends Activity {
                             i.putExtra("ENCODE_MODULE_SIZE", 6);
                             i.putExtra("ENCODE_MASK", -1);
                             i.putExtra("ENCODE_MIN_VERSION", 1);
-                            
-//                            i.putExtra("ENCODE_DATA", url);
-//                            i.putExtra("ENCODE_SIZE", "256");
-//                            i.putExtra("ENCODE_DARK", "#000");
-//                            i.putExtra("ENCODE_LIGHT", "#e0ffff");
-//                            i.putExtra("ENCODE_CORRECTION", "L");
 
                             startActivity(i);
                         } catch (PackageManager.NameNotFoundException e_lws_qr) {
@@ -378,21 +403,31 @@ public class StartActivity extends Activity {
 
             } else {
                 viewAddress.setText("not running");
-                viewAddress.setTextColor(0xFFFF0000);
+                viewAddress.setTextColor(0xFFF43F5E);
                 viewAddress.setOnClickListener(null);
                 viewAddress.setClickable(false);            
                 btnBrowser.setEnabled(false);
                 btnSendURL.setEnabled(false);
                 btnQRCodeURL.setEnabled(false);
+                if (viewStatusBadge != null) {
+                    viewStatusBadge.setText("● STOPPED");
+                    viewStatusBadge.setTextColor(0xFFF43F5E);
+                    viewStatusBadge.setBackgroundResource(R.drawable.bg_status_stopped);
+                }
             }
         } else {
             viewAddress.setText("not running");
-            viewAddress.setTextColor(0xFFFF0000);
+            viewAddress.setTextColor(0xFFF43F5E);
             viewAddress.setOnClickListener(null);
             viewAddress.setClickable(false);
             btnBrowser.setEnabled(false);
             btnSendURL.setEnabled(false);
             btnQRCodeURL.setEnabled(false);
+            if (viewStatusBadge != null) {
+                viewStatusBadge.setText("● STOPPED");
+                viewStatusBadge.setTextColor(0xFFF43F5E);
+                viewStatusBadge.setBackgroundResource(R.drawable.bg_status_stopped);
+            }
         }
     }
 
