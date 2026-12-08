@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#101419</item>
-        <item name="android:colorPrimaryDark">#0B0F14</item>
-        <item name="android:colorAccent">#06B6D4</item>
-        <item name="android:windowBackground">#0B0F14</item>
-        <item name="android:statusBarColor">#0B0F14</item>
-        <item name="android:navigationBarColor">#0B0F14</item>
+        <item name="android:colorPrimary">@color/bg_surface</item>
+        <item name="android:colorPrimaryDark">@color/bg_obsidian</item>
+        <item name="android:colorAccent">@color/accent_cyan</item>
+        <item name="android:windowBackground">@color/bg_obsidian</item>
+        <item name="android:statusBarColor">@color/bg_obsidian</item>
+        <item name="android:navigationBarColor">@color/bg_obsidian</item>
     </style>
     <style name="PrefTheme" parent="android:Theme.Material">
-        <item name="android:colorPrimary">#131922</item>
-        <item name="android:colorPrimaryDark">#0B0F14</item>
-        <item name="android:colorAccent">#06B6D4</item>
-        <item name="android:windowBackground">#0B0F14</item>
-        <item name="android:statusBarColor">#0B0F14</item>
-        <item name="android:navigationBarColor">#0B0F14</item>
+        <item name="android:colorPrimary">@color/bg_card</item>
+        <item name="android:colorPrimaryDark">@color/bg_obsidian</item>
+        <item name="android:colorAccent">@color/accent_cyan</item>
+        <item name="android:windowBackground">@color/bg_obsidian</item>
+        <item name="android:statusBarColor">@color/bg_obsidian</item>
+        <item name="android:navigationBarColor">@color/bg_obsidian</item>
     </style>
 </resources>
